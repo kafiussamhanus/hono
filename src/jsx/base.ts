@@ -19,6 +19,7 @@ import { domRenderers } from './intrinsic-element/common'
 import * as intrinsicElementTags from './intrinsic-element/components'
 import type { JSX as HonoJSX } from './intrinsic-elements'
 import {
+  dedupeAliasedIntrinsicElementProps,
   isValidAttributeName,
   isValidTagName,
   normalizeIntrinsicElementKey,
@@ -339,7 +340,7 @@ export class JSXNode implements HtmlEscaped {
 
   toStringToBuffer(buffer: StringBufferWithCallbacks): void {
     const tag = this.tag as string
-    const props = this.props
+    const props = dedupeAliasedIntrinsicElementProps(this.props)
     let { children } = this
 
     buffer[0] += `<${tag}`

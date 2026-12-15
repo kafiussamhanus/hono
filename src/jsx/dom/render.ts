@@ -14,7 +14,11 @@ import type { Context as JSXContext } from '../context'
 import { globalContexts as globalJSXContexts, useContext } from '../context'
 import type { EffectData } from '../hooks'
 import { STASH_EFFECT } from '../hooks'
-import { normalizeIntrinsicElementKey, styleObjectForEach } from '../utils'
+import {
+  dedupeAliasedIntrinsicElementProps,
+  normalizeIntrinsicElementKey,
+  styleObjectForEach,
+} from '../utils'
 import { createContext } from './context' // import dom-specific versions
 
 const HONO_PORTAL_ELEMENT = '_hp'
@@ -221,6 +225,10 @@ const applyProps = (
   oldAttributes?: Props
 ): void => {
   attributes ||= {}
+  attributes = dedupeAliasedIntrinsicElementProps(attributes, oldAttributes)
+  if (oldAttributes) {
+    oldAttributes = dedupeAliasedIntrinsicElementProps(oldAttributes, attributes)
+  }
   for (let key in attributes) {
     const value = attributes[key]
     if (key !== 'children' && (!oldAttributes || oldAttributes[key] !== value)) {

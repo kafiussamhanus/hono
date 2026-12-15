@@ -1,4 +1,5 @@
 import {
+  dedupeAliasedIntrinsicElementProps,
   isValidAttributeName,
   isValidTagName,
   normalizeIntrinsicElementKey,
@@ -19,6 +20,36 @@ describe('normalizeIntrinsicElementKey', () => {
     ${'href'}          | ${'href'}
   `('should convert $key to $expected', ({ key, expected }) => {
     expect(normalizeIntrinsicElementKey(key)).toBe(expected)
+  })
+})
+
+describe('dedupeAliasedIntrinsicElementProps', () => {
+  it('Should return props as-is when there is no conflicting pair', () => {
+    const props = { className: 'a', id: 'x' }
+    expect(dedupeAliasedIntrinsicElementProps(props)).toBe(props)
+    expect(dedupeAliasedIntrinsicElementProps(props, { className: 'b' })).toBe(props)
+  })
+
+  it('Should collapse both spellings to the canonical name, last spelling wins', () => {
+    expect(dedupeAliasedIntrinsicElementProps({ class: 'a', className: 'b' })).toEqual({
+      class: 'b',
+    })
+    expect(dedupeAliasedIntrinsicElementProps({ className: 'b', class: 'a' })).toEqual({
+      class: 'a',
+    })
+    expect(dedupeAliasedIntrinsicElementProps({ for: 'x', htmlFor: 'y', id: 'z' })).toEqual({
+      for: 'y',
+      id: 'z',
+    })
+  })
+
+  it('Should collapse when the other render used the other spelling', () => {
+    expect(dedupeAliasedIntrinsicElementProps({ className: 'b' }, { class: 'a' })).toEqual({
+      class: 'b',
+    })
+    expect(dedupeAliasedIntrinsicElementProps({ class: 'a' }, { className: 'b' })).toEqual({
+      class: 'a',
+    })
   })
 })
 

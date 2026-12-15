@@ -11,6 +11,43 @@ const normalizeElementKeyMap: Map<string, string> = new Map([
 export const normalizeIntrinsicElementKey = (key: string): string =>
   normalizeElementKeyMap.get(key) || key
 
+/**
+ * When both spellings of an aliased prop are given (for example `class` and
+ * `className`), rendering would otherwise emit the attribute twice. An HTML
+ * parser keeps the first occurrence while the DOM renderer keeps the last
+ * value set, so SSR and DOM could disagree for the same props. Collapse such
+ * props to the canonical attribute name, with the spelling that appears last
+ * in the props object winning. `otherProps` covers switching spelling
+ * between renders, where the previous render used the other spelling.
+ * Props without a conflicting pair are returned as-is.
+ */
+export const dedupeAliasedIntrinsicElementProps = <T extends Record<string, unknown>>(
+  props: T,
+  otherProps?: Record<string, unknown>
+): T => {
+  let conflict = false
+  for (const [alias, canonical] of normalizeElementKeyMap) {
+    const aliasInProps = alias in props
+    const canonicalInProps = canonical in props
+    if (
+      (aliasInProps && canonicalInProps) ||
+      (otherProps &&
+        ((aliasInProps && canonical in otherProps) || (canonicalInProps && alias in otherProps)))
+    ) {
+      conflict = true
+      break
+    }
+  }
+  if (!conflict) {
+    return props
+  }
+  const deduped: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(props)) {
+    deduped[normalizeIntrinsicElementKey(key)] = value
+  }
+  return deduped as T
+}
+
 // eslint-disable-next-line no-control-regex
 const invalidAttributeNameCharRe = /[\s"'<>/=`\\\x00-\x1f\x7f-\x9f]/
 const validAttributeNameCache = new Set<string>()

@@ -2505,6 +2505,28 @@ describe('DOM', () => {
       expect(root.innerHTML).toBe('<h1 class="h1">Hello</h1>')
     })
 
+    it('should emit a single class attribute when both class and className are given', () => {
+      render(<div class='a' className='b' />, root)
+      expect(root.innerHTML).toBe('<div class="b"></div>')
+      render(<div className='b' class='a' />, root)
+      expect(root.innerHTML).toBe('<div class="a"></div>')
+    })
+
+    it('should keep the class attribute when switching between class and className', () => {
+      render(<div class='a' />, root)
+      expect(root.innerHTML).toBe('<div class="a"></div>')
+      render(<div className='b' />, root)
+      expect(root.innerHTML).toBe('<div class="b"></div>')
+      render(<div class='a' className='b' />, root)
+      expect(root.innerHTML).toBe('<div class="b"></div>')
+      render(<div className='b' />, root)
+      expect(root.innerHTML).toBe('<div class="b"></div>')
+      render(<div class='a' />, root)
+      expect(root.innerHTML).toBe('<div class="a"></div>')
+      render(<div />, root)
+      expect(root.innerHTML).toBe('<div></div>')
+    })
+
     it('should convert to class attribute for custom elements', () => {
       const App = <custom-element className='h1'>Hello</custom-element>
       render(App, root)

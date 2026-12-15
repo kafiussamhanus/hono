@@ -845,6 +845,16 @@ describe('className', () => {
     const template = <CustomComponent className='h1' />
     expect(template.toString()).toBe('<div data-class-name="h1">Hello</div>')
   })
+
+  it('should emit a single class attribute when both class and className are given', () => {
+    expect((<div class='a' className='b' />).toString()).toBe('<div class="b"></div>')
+    expect((<div className='b' class='a' />).toString()).toBe('<div class="a"></div>')
+  })
+
+  it('should emit a single for attribute when both for and htmlFor are given', () => {
+    expect((<label for='x' htmlFor='y' />).toString()).toBe('<label for="y"></label>')
+    expect((<label htmlFor='y' for='x' />).toString()).toBe('<label for="x"></label>')
+  })
 })
 
 describe('memo', () => {
